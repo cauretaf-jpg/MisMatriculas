@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5f72" />
+  <meta name="description" content="App móvil para contar matrículas cursadas y revisar reportes diarios, semanales, mensuales y por proceso." />
+  <title>Mis Matrículas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Seguimiento personal</p>
+        <h1>Mis Matrículas</h1>
+      </div>
+      <button class="icon-button" id="themeToggle" aria-label="Cambiar modo oscuro">☾</button>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div class="hero-copy">
+          <span id="todayLabel">Hoy</span>
+          <strong id="todayTotal">0</strong>
+          <p>matrículas cursadas</p>
+        </div>
+        <div class="goal-ring" aria-label="Avance diario">
+          <svg viewBox="0 0 120 120" role="img">
+            <circle class="ring-bg" cx="60" cy="60" r="51"></circle>
+            <circle class="ring-progress" id="dailyRing" cx="60" cy="60" r="51"></circle>
+          </svg>
+          <div>
+            <strong id="dailyGoalPct">0%</strong>
+            <span>meta diaria</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="quick-actions" aria-label="Acciones rápidas">
+        <button class="primary-action" id="addOneBtn">+ Matrícula cursada</button>
+        <button class="secondary-action" id="addManyBtn">Agregar con fecha</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumen de matrículas">
+        <article class="stat-card">
+          <span>Semana</span>
+          <strong id="weekTotal">0</strong>
+          <small id="weekGoalText">Meta: 0</small>
+        </article>
+        <article class="stat-card">
+          <span>Mes</span>
+          <strong id="monthTotal">0</strong>
+          <small id="monthGoalText">Meta mes: 0</small>
+        </article>
+        <article class="stat-card">
+          <span>Proceso</span>
+          <strong id="processTotal">0</strong>
+          <small id="processGoalText">Meta: 0</small>
+        </article>
+        <article class="stat-card">
+          <span>Promedio diario</span>
+          <strong id="dailyAverage">0</strong>
+          <small>mes actual</small>
+        </article>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-view="dashboard">Inicio</button>
+        <button class="tab" data-view="process">Proceso</button>
+        <button class="tab" data-view="commissions">Comisiones</button>
+        <button class="tab" data-view="reports">Reportes</button>
+        <button class="tab" data-view="history">Historial</button>
+        <button class="tab" data-view="settings">Metas</button>
+      </nav>
+
+      <section class="view active" id="dashboardView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Resumen</p>
+            <h2>Avance actual</h2>
+          </div>
+          <button class="ghost-button" id="copyReportBtn">Copiar reporte</button>
+        </div>
+        <div class="progress-stack">
+          <div class="progress-row">
+            <div>
+              <span>Meta diaria</span>
+              <strong id="dailyProgressLabel">0 de 0</strong>
+            </div>
+            <div class="progress-track"><span id="dailyProgressBar"></span></div>
+          </div>
+          <div class="progress-row">
+            <div>
+              <span>Meta semanal</span>
+              <strong id="weeklyProgressLabel">0 de 0</strong>
+            </div>
+            <div class="progress-track"><span id="weeklyProgressBar"></span></div>
+          </div>
+          <div class="progress-row">
+            <div>
+              <span>Meta mensual del proceso</span>
+              <strong id="monthlyProgressLabel">0 de 0</strong>
+            </div>
+            <div class="progress-track"><span id="monthlyProgressBar"></span></div>
+          </div>
+          <div class="progress-row">
+            <div>
+              <span>Meta total del proceso</span>
+              <strong id="processProgressLabel">0 de 0</strong>
+            </div>
+            <div class="progress-track"><span id="processProgressBar"></span></div>
+          </div>
+        </div>
+
+        <div class="section-header compact">
+          <div>
+            <p class="eyebrow">Proceso de admisión</p>
+            <h2 id="processDashboardTitle">Meta individual</h2>
+          </div>
+          <button class="ghost-button" type="button" data-go-view="process">Editar</button>
+        </div>
+        <div class="process-card">
+          <div class="table-wrap">
+            <table class="process-table" aria-label="Tabla de metas mensuales del proceso">
+              <thead>
+                <tr>
+                  <th id="processTableTitle">Meta individual</th>
+                  <th>Meta</th>
+                  <th>Cumplimiento</th>
+                  <th>¿Cuánto falta?</th>
+                </tr>
+              </thead>
+              <tbody id="processTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-header compact">
+          <div>
+            <p class="eyebrow">Últimos movimientos</p>
+            <h2>Registros recientes</h2>
+          </div>
+        </div>
+        <div class="mini-list" id="recentList"></div>
+      </section>
+
+      <section class="view" id="processView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Proceso</p>
+            <h2>Metas mensuales de admisión</h2>
+          </div>
+          <button class="ghost-button" id="copyProcessBtn">Copiar tabla</button>
+        </div>
+
+        <div class="process-card">
+          <div class="table-wrap">
+            <table class="process-table" aria-label="Resumen del proceso">
+              <thead>
+                <tr>
+                  <th id="processViewTableTitle">Meta individual</th>
+                  <th>Meta</th>
+                  <th>Cumplimiento</th>
+                  <th>¿Cuánto falta?</th>
+                </tr>
+              </thead>
+              <tbody id="processViewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="settings-card" id="processForm">
+          <label>
+            Nombre del proceso
+            <input type="text" id="processNameInput" placeholder="Ej: Meta individual admisión 2025-1" />
+          </label>
+
+          <div class="goal-editor-header">
+            <div>
+              <h3>Meses del proceso</h3>
+              <p>Define la meta mensual. El cumplimiento se calcula automáticamente con tus registros.</p>
+            </div>
+            <button class="secondary-action compact-button" type="button" id="addProcessMonthBtn">+ Mes</button>
+          </div>
+
+          <div class="goal-editor" id="processGoalEditor"></div>
+
+          <button class="primary-action" type="submit">Guardar proceso</button>
+        </form>
+      </section>
+
+      <section class="view" id="commissionsView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Comisiones</p>
+            <h2>Tramos semanales</h2>
+          </div>
+          <button class="ghost-button" id="copyCommissionBtn">Copiar tabla</button>
+        </div>
+
+        <div class="commission-summary">
+          <article>
+            <span>Semana actual</span>
+            <strong id="currentWeekTierName">Tramo 0</strong>
+          </article>
+          <article>
+            <span>Comisión semanal</span>
+            <strong id="currentWeekTierAmount">$0</strong>
+          </article>
+          <article>
+            <span>Bruto mensual</span>
+            <strong id="monthlyGrossAmount">$0</strong>
+          </article>
+          <article>
+            <span>Líquido estimado</span>
+            <strong id="monthlyNetAmount">$0</strong>
+          </article>
+        </div>
+
+        <form class="settings-card" id="commissionsForm">
+          <div class="goal-editor-header">
+            <div>
+              <h3>Tabla de comisiones</h3>
+              <p>Los tramos se eligen por semana. La retención del 15% se calcula sobre el total bruto mensual.</p>
+            </div>
+          </div>
+
+          <div class="commission-controls">
+            <label>
+              Mes de comisión
+              <input type="month" id="commissionMonthInput" />
+            </label>
+            <label>
+              Retención mensual (%)
+              <input type="number" id="retentionPctInput" min="0" max="100" step="0.1" inputmode="decimal" />
+            </label>
+          </div>
+
+          <div class="table-block">
+            <h3>Montos por tramo</h3>
+            <div class="table-wrap">
+              <table class="process-table commission-table" aria-label="Montos de comisión por tramo">
+                <thead>
+                  <tr>
+                    <th>Tramo</th>
+                    <th>Monto semanal</th>
+                  </tr>
+                </thead>
+                <tbody id="commissionTierAmountBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-block">
+            <h3>Selección semanal</h3>
+            <p class="form-note">El conteo de matrículas por semana se calcula desde los registros guardados. El tramo se elige manualmente por cada semana.</p>
+            <div class="table-wrap">
+              <table class="process-table commission-week-table" aria-label="Comisiones semanales del mes">
+                <thead>
+                  <tr>
+                    <th>Semana</th>
+                    <th>Matrículas</th>
+                    <th>Tramo</th>
+                    <th>Bruto</th>
+                  </tr>
+                </thead>
+                <tbody id="commissionWeekTableBody"></tbody>
+                <tfoot id="commissionWeekTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <button class="primary-action" type="submit">Guardar comisiones</button>
+        </form>
+      </section>
+
+      <section class="view" id="reportsView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Reportes automáticos</p>
+            <h2>Diario, semanal y mensual</h2>
+          </div>
+          <button class="ghost-button" id="exportCsvBtn">Exportar CSV</button>
+        </div>
+
+        <div class="report-tabs">
+          <button class="report-tab active" data-report="daily">Día</button>
+          <button class="report-tab" data-report="weekly">Semana</button>
+          <button class="report-tab" data-report="monthly">Mes</button>
+        </div>
+
+        <div class="report-summary" id="reportSummary"></div>
+        <div class="bar-list" id="reportBars"></div>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Control</p>
+            <h2>Historial completo</h2>
+          </div>
+          <button class="danger-ghost" id="clearAllBtn">Reiniciar</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Configuración simple</p>
+            <h2>Metas rápidas</h2>
+          </div>
+        </div>
+        <form class="settings-card" id="goalsForm">
+          <label>
+            Meta diaria
+            <input type="number" id="dailyGoalInput" min="0" step="1" inputmode="numeric" />
+          </label>
+          <label>
+            Meta semanal
+            <input type="number" id="weeklyGoalInput" min="0" step="1" inputmode="numeric" />
+          </label>
+          <p class="form-note">La meta mensual se toma desde el mes correspondiente en la sección Proceso.</p>
+          <button class="primary-action" type="submit">Guardar metas</button>
+        </form>
+
+        <div class="settings-card subdued">
+          <h3>Datos guardados</h3>
+          <p>La app guarda solo fechas, horas y cantidades. No registra datos de estudiantes.</p>
+          <div class="split-actions">
+            <button class="secondary-action" id="exportJsonBtn">Respaldar datos</button>
+            <label class="secondary-action file-action">
+              Importar respaldo
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <div class="modal-backdrop" id="entryModal" hidden>
+    <form class="entry-modal" id="entryForm">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Registro</p>
+          <h2 id="entryModalTitle">Agregar matrícula</h2>
+        </div>
+        <button class="modal-close" type="button" id="closeEntryModalBtn" aria-label="Cerrar">×</button>
+      </div>
+
+      <label>
+        Cantidad de matrículas
+        <input type="number" id="entryQtyInput" min="1" step="1" inputmode="numeric" required />
+      </label>
+
+      <label>
+        Fecha de la matrícula
+        <input type="date" id="entryDateInput" required />
+      </label>
+
+      <p class="form-note">La fecha elegida se usará para los reportes diario, semanal, mensual y para el cumplimiento del proceso.</p>
+
+      <div class="modal-actions">
+        <button class="secondary-action" type="button" id="cancelEntryBtn">Cancelar</button>
+        <button class="primary-action" type="submit" id="saveEntryBtn">Guardar matrícula</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
